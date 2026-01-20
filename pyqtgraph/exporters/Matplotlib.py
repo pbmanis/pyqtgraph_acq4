@@ -118,21 +118,30 @@ class MatplotlibExporter(Exporter):
                 linestyle = ''
             else:
                 linestyle = '-'
-            color = pen.color().getRgbF()
+            pen_color = pen.color().getRgbF()
             symbol = opts['symbol']
             symbol = _symbol_pg_to_mpl.get(symbol, "")
-            symbolPen = fn.mkPen(opts['symbolPen'])
-            symbolBrush = fn.mkBrush(opts['symbolBrush'])
+            symbolPen = fn.mkPen(pen_color, width=0.75)
+            if 'symbolPen' in opts.keys():
+                symbolPen = fn.mkPen(opts['symbolPen'])
             markeredgecolor = symbolPen.color().getRgbF()
+            symbolBrush = fn.mkBrush('k')
+            if 'symbolBrush' in opts.keys():
+                symbolBrush = fn.mkBrush(opts['symbolBrush'])
             markerfacecolor = symbolBrush.color().getRgbF()
-            markersize = opts['symbolSize']
-            
-            if opts['fillLevel'] is not None and opts['fillBrush'] is not None:
+            markersize = 1.5
+            if 'symbolSize' in opts.keys():
+                markersize = opts['symbolSize']
+            fillBrush = fn.mkBrush('k')
+            fillcolor = fillBrush.color().getRgbF()
+            if 'fillLevel' in opts.keys() and 'fillBrush' in opts.keys():
                 fillBrush = fn.mkBrush(opts['fillBrush'])
                 fillcolor = fillBrush.color().getRgbF()
-                ax.fill_between(x=x, y1=y, y2=opts['fillLevel'], facecolor=fillcolor)
+                # print("x: ", x)
+                # print("y: ", y)
+                # ax.fill_between(x=x, y1=y, y2=opts['fillLevel'], facecolor=fillcolor)
             
-            ax.plot(x, y, marker=symbol, color=color, linewidth=pen.width(), 
+            ax.plot(x, y, marker=symbol, color=pen_color, linewidth=pen.width(), 
                     linestyle=linestyle, markeredgecolor=markeredgecolor, markerfacecolor=markerfacecolor,
                     markersize=markersize)
 
